@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+  <rect width="120" height="120" rx="24" fill="#06060E"/>
+  <g>
+    <g transform="rotate(0 60 60)">
+      <circle cx="60" cy="20" r="7.5" fill="#1E3A6B"/>
+      <path d="M46 44 a14 11 0 0 1 28 0 v3.5 a3 3 0 0 1 -3 3 h-22 a3 3 0 0 1 -3 -3 z" fill="#1E3A6B"/>
+    </g>
+    <g transform="rotate(72 60 60)">
+      <circle cx="60" cy="20" r="7.5" fill="#F2A93B"/>
+      <path d="M46 44 a14 11 0 0 1 28 0 v3.5 a3 3 0 0 1 -3 3 h-22 a3 3 0 0 1 -3 -3 z" fill="#F2A93B"/>
+    </g>
+    <g transform="rotate(144 60 60)">
+      <circle cx="60" cy="20" r="7.5" fill="#8B7BB8"/>
+      <path d="M46 44 a14 11 0 0 1 28 0 v3.5 a3 3 0 0 1 -3 3 h-22 a3 3 0 0 1 -3 -3 z" fill="#8B7BB8"/>
+    </g>
+    <g transform="rotate(216 60 60)">
+      <circle cx="60" cy="20" r="7.5" fill="#4E9FD1"/>
+      <path d="M46 44 a14 11 0 0 1 28 0 v3.5 a3 3 0 0 1 -3 3 h-22 a3 3 0 0 1 -3 -3 z" fill="#4E9FD1"/>
+    </g>
+    <g transform="rotate(288 60 60)">
+      <circle cx="60" cy="20" r="7.5" fill="#2E9B7C"/>
+      <path d="M46 44 a14 11 0 0 1 28 0 v3.5 a3 3 0 0 1 -3 3 h-22 a3 3 0 0 1 -3 -3 z" fill="#2E9B7C"/>
+    </g>
+    <circle cx="60" cy="60" r="15" fill="#1C3D73"/>
+    <path d="M55.5 53 H64.5 A4.5 4.5 0 0 1 69 57.5 V61.5 A4.5 4.5 0 0 1 64.5 66 H61 L55 71.5 V66 A4.5 4.5 0 0 1 51 61.5 V57.5 A4.5 4.5 0 0 1 55.5 53 Z" fill="#F4F2EC"/>
+  </g>
+</svg>
