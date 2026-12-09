@@ -1,71 +1,73 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence } from "framer-motion";
 import { Intro } from "./components/Intro";
 import { Navbar } from "./components/layout/Navbar";
 import { Footer } from "./components/layout/Footer";
 import { WhatsAppFloat } from "./components/layout/WhatsAppFloat";
-import { Hero } from "./components/sections/Hero";
-import { About } from "./components/sections/About";
-import { Expertise } from "./components/sections/Expertise";
-import { Skills } from "./components/sections/Skills";
-import { Projects } from "./components/sections/Projects";
-import { Documents } from "./components/sections/Documents";
-import { Stats } from "./components/sections/Stats";
-import { Goals } from "./components/sections/Goals";
-import { Contact } from "./components/sections/Contact";
+import { NAVIGATE_EVENT, LocationProvider } from "./lib/router";
+import { AboutPage, ContactPage, DocumentsPage, EntitiesPage, EntityPage, ExpertisePage, HomePage, NotFoundPage, ProjectPage, ProjectsPage } from "./pages/Pages";
+
+function normalizePath(pathname: string) {
+  if (pathname === "/") return "/";
+  return pathname.replace(/\/+$/, "");
+}
+
+function PageRouter({ pathname }: { pathname: string }) {
+  if (pathname === "/") return <HomePage/>;
+  if (pathname === "/expertises") return <ExpertisePage/>;
+  if (pathname === "/entites") return <EntitiesPage/>;
+  if (pathname.startsWith("/entites/")) return <EntityPage slug={pathname.slice("/entites/".length)}/>;
+  if (pathname === "/realisations") return <ProjectsPage/>;
+  if (pathname.startsWith("/realisations/")) return <ProjectPage slug={pathname.slice("/realisations/".length)}/>;
+  if (pathname === "/a-propos") return <AboutPage/>;
+  if (pathname === "/documents") return <DocumentsPage/>;
+  if (pathname === "/contact") return <ContactPage/>;
+  return <NotFoundPage/>;
+}
+
+const pageTitles: Record<string, string> = {
+  "/": "AGORA — Collectif créatif & digital",
+  "/expertises": "Expertises — AGORA",
+  "/entites": "Nos entités — AGORA",
+  "/realisations": "Réalisations — AGORA",
+  "/a-propos": "À propos — AGORA",
+  "/documents": "Documents — AGORA",
+  "/contact": "Contact — AGORA",
+};
 
 export default function App() {
-  /*
-    Orchestration intro → contenu :
-    - introDone     : retire l'overlay (AnimatePresence anime sa sortie)
-    - contentReady  : déclenche la cascade d'entrée du Hero, en
-      chevauchant légèrement la sortie de l'overlay pour éviter
-      tout frame vide ni flash.
-    Si l'intro n'a pas été jouée (reduced-motion ou déjà vue dans
-    la session), le contenu est prêt immédiatement.
-  */
-  const [introDone, setIntroDone] = useState(false);
-  const [contentReady, setContentReady] = useState(false);
+  const [pathname, setPathname] = useState(() => normalizePath(window.location.pathname));
+  const [introDone, setIntroDone] = useState(() => normalizePath(window.location.pathname) !== "/");
 
-  const handleIntroFinish = useCallback((played: boolean) => {
-    setIntroDone(true);
-    if (played) {
-      /* L'overlay commence à s'estomper, puis le Hero enchaîne */
-      setContentReady(true);
-    } else {
-      setContentReady(true);
-    }
+  useEffect(() => {
+    const update = () => setPathname(normalizePath(window.location.pathname));
+    window.addEventListener("popstate", update);
+    window.addEventListener(NAVIGATE_EVENT, update);
+    return () => {
+      window.removeEventListener("popstate", update);
+      window.removeEventListener(NAVIGATE_EVENT, update);
+    };
   }, []);
 
+  useEffect(() => {
+    const title = pathname.startsWith("/entites/") ? `${pathname.slice(pathname.lastIndexOf("/") + 1).replace(/-/g, " ")} — AGORA`
+      : pathname.startsWith("/realisations/") ? `${pathname.slice(pathname.lastIndexOf("/") + 1).replace(/-/g, " ")} — AGORA`
+      : pageTitles[pathname] ?? "AGORA — Collectif créatif & digital";
+    document.title = title;
+  }, [pathname]);
+
+  const handleIntroFinish = useCallback(() => setIntroDone(true), []);
+
   return (
-    <div className="min-h-screen overflow-x-clip bg-ink font-body text-slate-300">
-      <a
-        href="#contenu"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-[100] focus:rounded-full focus:bg-white focus:px-5 focus:py-2.5 focus:text-sm focus:font-semibold focus:text-ink"
-      >
-        Aller au contenu principal
-      </a>
-
-      <AnimatePresence>
-        {!introDone && <Intro onFinish={handleIntroFinish} />}
-      </AnimatePresence>
-
-      <Navbar />
-
-      <main id="contenu">
-        <Hero ready={contentReady} />
-        <About />
-        <Expertise />
-        <Skills />
-        <Projects />
-        <Documents />
-        <Stats />
-        <Goals />
-        <Contact />
-      </main>
-
-      <Footer />
-      <WhatsAppFloat />
-    </div>
+    <LocationProvider pathname={pathname}>
+      <div className="min-h-screen overflow-x-clip bg-ink font-body text-slate-300">
+        <a href="#contenu" className="skip-link">Aller au contenu principal</a>
+        <AnimatePresence>{pathname === "/" && !introDone && <Intro onFinish={handleIntroFinish}/>}</AnimatePresence>
+        <Navbar/>
+        <main id="contenu" tabIndex={-1}><PageRouter pathname={pathname}/></main>
+        <Footer/>
+        <WhatsAppFloat/>
+      </div>
+    </LocationProvider>
   );
 }

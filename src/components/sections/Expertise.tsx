@@ -5,6 +5,7 @@ import { domains, type Domain } from "../../data/site";
 import { getTheme } from "../../lib/themes";
 import { SectionHeading } from "../ui/SectionHeading";
 import { Modal } from "../ui/Modal";
+import { Link } from "../../lib/router";
 
 export function Expertise() {
   const [selected, setSelected] = useState<Domain | null>(null);
@@ -76,21 +77,21 @@ function DomainModal({ domain, onClose }: { domain: Domain | null; onClose: () =
       </ul>
 
       <div className="mt-8 flex flex-wrap gap-3 border-t border-white/10 pt-6">
-        <a
-          href="#contact"
+        <Link
+          href="/contact"
           onClick={onClose}
           className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-agora-indigo to-agora-blue px-6 py-3 text-sm font-semibold text-white transition-transform hover:scale-[1.03]"
         >
           Discuter de votre projet
           <ArrowRight className="h-4 w-4" />
-        </a>
-        <a
-          href="#realisations"
+        </Link>
+        <Link
+          href="/realisations"
           onClick={onClose}
           className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/10"
         >
           Voir nos réalisations
-        </a>
+        </Link>
       </div>
     </Modal>
   );
