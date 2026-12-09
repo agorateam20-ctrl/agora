@@ -31,7 +31,7 @@ export default function App() {
     setIntroDone(true);
     if (played) {
       /* L'overlay commence à s'estomper, puis le Hero enchaîne */
-      window.setTimeout(() => setContentReady(true), 350);
+      setContentReady(true);
     } else {
       setContentReady(true);
     }

@@ -16,18 +16,18 @@ export default {
     extend: {
       colors: {
         ink: {
-          DEFAULT: "#06060E",
-          soft: "#0B0B18",
-          line: "#1C1C30",
+          DEFAULT: "#292522",
+          soft: "#292522",
+          line: "#51463f",
         },
         agora: {
-          navy: "#1E3A6B",
-          blue: "#4E9FD1",
-          teal: "#2E9B7C",
-          amber: "#F2A93B",
-          purple: "#8B7BB8",
-          indigo: "#3F31A0",
-          cream: "#F4F2EC",
+          navy: "#70243D",
+          blue: "#F3EBDD",
+          teal: "#78816A",
+          amber: "#F3EBDD",
+          purple: "#F3EBDD",
+          indigo: "#70243D",
+          cream: "#F3EBDD",
         },
       },
       fontFamily: {

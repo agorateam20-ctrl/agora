@@ -13,7 +13,7 @@ export function Stats() {
   ];
 
   return (
-    <section className="relative overflow-hidden py-20" aria-label="Chiffres clés du collectif">
+    <section id="chiffres" className="relative overflow-hidden py-20" aria-label="Chiffres clés du collectif">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <Reveal>
           <div className="glass relative overflow-hidden rounded-3xl px-6 py-12 sm:px-10">
