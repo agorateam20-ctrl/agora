@@ -192,6 +192,42 @@ export const domains: Domain[] = [
   },
 ];
 
+/**
+ * Trois pôles éditoriaux qui regroupent les quatre domaines détaillés.
+ * Les descriptions, prestations et compétences restent définies dans `domains`.
+ */
+export interface ExpertisePillar {
+  id: "development" | "creation" | "communication";
+  name: string;
+  eyebrow: string;
+  domainIds: DomainId[];
+  icon: LucideIcon;
+}
+
+export const expertisePillars: ExpertisePillar[] = [
+  {
+    id: "development",
+    name: "Développement",
+    eyebrow: "01 / SYSTÈMES & INGÉNIERIE",
+    domainIds: ["development"],
+    icon: Code2,
+  },
+  {
+    id: "creation",
+    name: "Création graphique & audiovisuelle",
+    eyebrow: "02 / IMAGE & EXPRESSION",
+    domainIds: ["design", "audiovisual"],
+    icon: Palette,
+  },
+  {
+    id: "communication",
+    name: "Communication digitale",
+    eyebrow: "03 / STRATÉGIE & TRANSMISSION",
+    domainIds: ["communication"],
+    icon: Megaphone,
+  },
+];
+
 /* ------------------------------------------------------------
   Compétences — regroupées par domaine
   (aucun pourcentage ni niveau inventé : uniquement les
@@ -286,7 +322,7 @@ export const projects: Project[] = [
   },
   {
     id: "agora-factu",
-    title: "AGORA Factu",
+    title: "AGORA Factures",
     description:
       "Un outil web du collectif, pensé, développé et déployé par l'équipe développement d'AGORA.",
     category: "development",

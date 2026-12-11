@@ -1,11 +1,12 @@
 import { useState, type ChangeEvent, type FormEvent } from "react";
-import { ExternalLink, Info, Loader2, Mail, Send } from "lucide-react";
+import { ArrowUpRight, ExternalLink, Info, Loader2, Mail, MessageCircle, Send } from "lucide-react";
 import { contact, projects } from "../../data/site";
-import { SectionHeading } from "../ui/SectionHeading";
 import { Reveal } from "../ui/Reveal";
+import { SectionHeading } from "../ui/SectionHeading";
 
 type Status = "idle" | "sending" | "sent" | "info" | "error";
-type Errors = Partial<Record<"name" | "email" | "subject" | "message", string>>;
+type FieldName = "name" | "email" | "subject" | "message";
+type Errors = Partial<Record<FieldName, string>>;
 
 interface FormData {
   name: string;
@@ -22,11 +23,10 @@ export function Contact() {
   const [status, setStatus] = useState<Status>("idle");
   const [statusMessage, setStatusMessage] = useState("");
 
-  const update = (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-    // Efface l'erreur du champ dès que l'utilisateur le modifie
-    setErrors((prev) => ({ ...prev, [name]: undefined } as Errors));
+  const update = (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    const { name, value } = event.target;
+    setForm((previous) => ({ ...previous, [name]: value }));
+    setErrors((previous) => ({ ...previous, [name]: undefined } as Errors));
     if (status !== "idle") setStatus("idle");
   };
 
@@ -39,8 +39,8 @@ export function Contact() {
     return next;
   };
 
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
       setErrors(nextErrors);
@@ -49,7 +49,7 @@ export function Contact() {
       return;
     }
 
-    // 1. Service de formulaire configuré (ex. Formspree) → envoi réel
+    // A configured form service remains the first choice for real submissions.
     if (contact.formEndpoint) {
       try {
         setStatus("sending");
@@ -69,7 +69,7 @@ export function Contact() {
       return;
     }
 
-    // 2. Adresse e-mail configurée → ouverture du client mail avec le message prérempli
+    // If only a public e-mail is configured, prepare a message in the visitor's mail app.
     if (contact.email) {
       const body = encodeURIComponent(`${form.message}\n\n— ${form.name} (${form.email})`);
       const subject = encodeURIComponent(`[Contact AGORA] ${form.subject}`);
@@ -79,77 +79,63 @@ export function Contact() {
       return;
     }
 
-    // 3. Aucun moyen d'envoi configuré → message honnête (aucune fausse confirmation)
+    // No false success state is shown until an actual sending method is configured.
     setStatus("info");
-    setStatusMessage(
-      "L'envoi du formulaire n'est pas encore configuré. Les coordonnées du collectif seront ajoutées prochainement — merci de votre patience !"
-    );
+    setStatusMessage("L'envoi du formulaire n'est pas encore configuré. Les coordonnées du collectif seront ajoutées prochainement — merci de votre patience !");
   };
 
   return (
-    <section id="contact" className="relative overflow-hidden py-24 sm:py-28">
-      <div
-        className="pointer-events-none absolute left-1/2 top-0 h-[26rem] w-[50rem] -translate-x-1/2 rounded-full bg-agora-blue/10 blur-[130px]"
-        aria-hidden="true"
-      />
-
-      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <section id="contact" className="contact-section section-pad">
+      <div className="site-container">
         <SectionHeading
           eyebrow="Contact"
           title="Un projet ? Parlons-en."
           description="Une idée, un site à créer, une identité à imaginer ou une vidéo à monter — écrivez-nous, le collectif se fera un plaisir d'échanger avec vous."
         />
 
-        <div className="mt-16 grid gap-8 lg:grid-cols-5">
-          {/* Panneau d'information */}
-          <Reveal className="lg:col-span-2">
-            <div className="glass flex h-full flex-col rounded-3xl p-7 sm:p-8">
-              <h3 className="text-lg font-bold">Le collectif à votre écoute</h3>
-              <p className="mt-3 text-sm leading-relaxed text-slate-400">
-                AGORA accompagne porteurs de projets, associations et
-                entreprises sur toute la chaîne de création digitale — du
-                développement à la communication, en passant par le design et
-                la vidéo.
+        <div className="contact-layout">
+          <Reveal className="contact-aside-wrap">
+            <aside className="contact-aside">
+              <p className="contact-aside-kicker">AGORA / À votre écoute</p>
+              <h3>Construisons la suite ensemble.</h3>
+              <p className="contact-aside-copy">
+                AGORA accompagne porteurs de projets, associations et entreprises sur toute la chaîne de création digitale — du développement à la communication, en passant par le design et la vidéo.
               </p>
 
-              <div className="mt-8 space-y-4">
-                <div className="flex items-start gap-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-agora-blue/10 text-agora-blue">
-                    <Mail className="h-4 w-4" />
-                  </span>
+              <div className="contact-links">
+                <div className="contact-link-row">
+                  <span className="contact-link-icon"><Mail size={17} aria-hidden="true" /></span>
                   <div>
-                    <h4 className="text-sm font-semibold text-white">Par e-mail</h4>
+                    <h4>Par e-mail</h4>
                     {contact.email ? (
-                      <a
-                        href={`mailto:${contact.email}`}
-                        className="text-sm text-slate-400 transition-colors hover:text-white"
-                      >
-                        {contact.email}
-                      </a>
+                      <a href={`mailto:${contact.email}`}>{contact.email}</a>
                     ) : (
-                      <p className="text-sm text-slate-500">
-                        Adresse en cours d'ajout.
-                      </p>
+                      <p>Adresse en cours d'ajout.</p>
                     )}
                   </div>
                 </div>
 
-                <div className="flex items-start gap-3.5">
-                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-agora-purple/10 text-agora-purple">
-                    <ExternalLink className="h-4 w-4" />
-                  </span>
+                {contact.whatsapp && (
+                  <div className="contact-link-row">
+                    <span className="contact-link-icon"><MessageCircle size={17} aria-hidden="true" /></span>
+                    <div>
+                      <h4>WhatsApp</h4>
+                      <a href={`https://wa.me/${contact.whatsapp}`} target="_blank" rel="noreferrer noopener">
+                        Écrire au collectif <ArrowUpRight size={14} aria-hidden="true" />
+                      </a>
+                    </div>
+                  </div>
+                )}
+
+                <div className="contact-link-row">
+                  <span className="contact-link-icon"><ExternalLink size={17} aria-hidden="true" /></span>
                   <div>
-                    <h4 className="text-sm font-semibold text-white">Nos applications</h4>
-                    <ul className="mt-1 space-y-1">
+                    <h4>Nos applications</h4>
+                    <ul className="contact-project-links">
                       {projects.map((project) => (
                         <li key={project.id}>
-                          <a
-                            href={project.url}
-                            target="_blank"
-                            rel="noreferrer noopener"
-                            className="text-sm text-slate-400 transition-colors hover:text-white"
-                          >
-                            {project.title} ↗
+                          <a href={project.url} target="_blank" rel="noreferrer noopener">
+                            {project.title} <ArrowUpRight size={13} aria-hidden="true" />
                           </a>
                         </li>
                       ))}
@@ -158,58 +144,40 @@ export function Contact() {
                 </div>
               </div>
 
-              <p className="mt-auto pt-8 text-xs leading-relaxed text-slate-500">
-                Les réseaux sociaux du collectif seront ajoutés dans cette
-                section dès qu'ils seront ouverts.
-              </p>
-            </div>
+              {contact.socials.length > 0 ? (
+                <ul className="contact-socials" aria-label="Réseaux sociaux d'AGORA">
+                  {contact.socials.map((social) => (
+                    <li key={social.label}>
+                      <a href={social.url} target="_blank" rel="noreferrer noopener" aria-label={social.label}>
+                        {social.icon ? <social.icon size={17} aria-hidden="true" /> : social.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="contact-aside-note">Les réseaux sociaux du collectif seront ajoutés dans cette section dès qu'ils seront ouverts.</p>
+              )}
+            </aside>
           </Reveal>
 
-          {/* Formulaire */}
-          <Reveal delay={0.1} className="lg:col-span-3">
-            <form
-              onSubmit={onSubmit}
-              noValidate
-              className="glass rounded-3xl p-7 sm:p-8"
-              aria-label="Formulaire de contact"
-            >
-              <div className="grid gap-5 sm:grid-cols-2">
-                <Field
-                  id="name"
-                  label="Nom complet"
-                  value={form.name}
-                  onChange={update}
-                  error={errors.name}
-                  placeholder="Votre nom"
-                  autoComplete="name"
-                />
-                <Field
-                  id="email"
-                  label="Adresse e-mail"
-                  type="email"
-                  value={form.email}
-                  onChange={update}
-                  error={errors.email}
-                  placeholder="vous@exemple.com"
-                  autoComplete="email"
-                />
+          <Reveal delay={0.08} className="contact-form-wrap">
+            <form onSubmit={onSubmit} noValidate className="contact-form" aria-label="Formulaire de contact">
+              <div className="contact-form-intro">
+                <p className="section-kicker">Écrivez-nous</p>
+                <p>Décrivez votre idée, le collectif vous répondra dès que possible.</p>
               </div>
 
-              <div className="mt-5">
-                <Field
-                  id="subject"
-                  label="Sujet"
-                  value={form.subject}
-                  onChange={update}
-                  error={errors.subject}
-                  placeholder="De quoi souhaitez-vous parler ?"
-                />
+              <div className="contact-field-grid">
+                <Field id="name" label="Nom complet" value={form.name} onChange={update} error={errors.name} placeholder="Votre nom" autoComplete="name" />
+                <Field id="email" label="Adresse e-mail" type="email" value={form.email} onChange={update} error={errors.email} placeholder="vous@exemple.com" autoComplete="email" />
               </div>
 
-              <div className="mt-5">
-                <label htmlFor="message" className="mb-2 block text-sm font-medium text-slate-200">
-                  Message
-                </label>
+              <div className="contact-field">
+                <Field id="subject" label="Sujet" value={form.subject} onChange={update} error={errors.subject} placeholder="De quoi souhaitez-vous parler ?" />
+              </div>
+
+              <div className="contact-field">
+                <label htmlFor="message">Message</label>
                 <textarea
                   id="message"
                   name="message"
@@ -219,51 +187,22 @@ export function Contact() {
                   aria-invalid={Boolean(errors.message)}
                   aria-describedby={errors.message ? "message-error" : undefined}
                   placeholder="Décrivez votre projet ou votre idée…"
-                  className={`w-full resize-y rounded-xl border bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-agora-blue/20 ${
-                    errors.message ? "border-red-400/60" : "border-white/10 focus:border-agora-blue/60"
-                  }`}
+                  className={errors.message ? "has-error" : ""}
                 />
-                {errors.message && (
-                  <p id="message-error" className="mt-1.5 text-xs text-red-400">
-                    {errors.message}
-                  </p>
-                )}
+                {errors.message && <p id="message-error" className="field-error">{errors.message}</p>}
               </div>
 
-              <div className="mt-7 flex flex-wrap items-center justify-between gap-4">
-                <button
-                  type="submit"
-                  disabled={status === "sending"}
-                  className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-agora-indigo to-agora-blue px-7 py-3.5 text-sm font-semibold text-white shadow-lg shadow-agora-indigo/25 transition-transform hover:scale-[1.03] disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-agora-blue"
-                >
-                  {status === "sending" ? (
-                    <>
-                      <Loader2 className="h-4 w-4 animate-spin" />
-                      Envoi en cours…
-                    </>
-                  ) : (
-                    <>
-                      <Send className="h-4 w-4" />
-                      Envoyer le message
-                    </>
-                  )}
+              <div className="contact-submit-row">
+                <button type="submit" disabled={status === "sending"} className="contact-submit">
+                  {status === "sending" ? <Loader2 size={16} className="is-spinning" aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
+                  {status === "sending" ? "Envoi en cours…" : "Envoyer le message"}
                 </button>
-                <p className="text-xs text-slate-400">Réponse du collectif dès que possible.</p>
+                <p>Réponse du collectif dès que possible.</p>
               </div>
 
-              {/* Message d'état du formulaire */}
               {status !== "idle" && statusMessage && (
-                <div
-                  role="status"
-                  className={`mt-5 flex items-start gap-3 rounded-xl border px-4 py-3 text-sm ${
-                    status === "sent"
-                      ? "border-agora-teal/40 bg-agora-teal/10 text-agora-teal"
-                      : status === "error"
-                        ? "border-red-400/40 bg-red-400/10 text-red-300"
-                        : "border-agora-blue/40 bg-agora-blue/10 text-slate-200"
-                  }`}
-                >
-                  {status === "info" && <Info className="mt-0.5 h-4 w-4 shrink-0" />}
+                <div role={status === "error" ? "alert" : "status"} className={`contact-status contact-status-${status}`}>
+                  {status === "info" && <Info size={16} aria-hidden="true" />}
                   <p>{statusMessage}</p>
                 </div>
               )}
@@ -276,10 +215,10 @@ export function Contact() {
 }
 
 interface FieldProps {
-  id: string;
+  id: Exclude<FieldName, "message">;
   label: string;
   value: string;
-  onChange: (e: ChangeEvent<HTMLInputElement>) => void;
+  onChange: (event: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => void;
   error?: string;
   type?: string;
   placeholder?: string;
@@ -288,10 +227,8 @@ interface FieldProps {
 
 function Field({ id, label, value, onChange, error, type = "text", placeholder, autoComplete }: FieldProps) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-2 block text-sm font-medium text-slate-200">
-        {label}
-      </label>
+    <div className="contact-field">
+      <label htmlFor={id}>{label}</label>
       <input
         id={id}
         name={id}
@@ -302,15 +239,9 @@ function Field({ id, label, value, onChange, error, type = "text", placeholder, 
         autoComplete={autoComplete}
         aria-invalid={Boolean(error)}
         aria-describedby={error ? `${id}-error` : undefined}
-        className={`w-full rounded-xl border bg-white/[0.04] px-4 py-3 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-agora-blue/20 ${
-          error ? "border-red-400/60" : "border-white/10 focus:border-agora-blue/60"
-        }`}
+        className={error ? "has-error" : ""}
       />
-      {error && (
-        <p id={`${id}-error`} className="mt-1.5 text-xs text-red-400">
-          {error}
-        </p>
-      )}
+      {error && <p id={`${id}-error`} className="field-error">{error}</p>}
     </div>
   );
 }
