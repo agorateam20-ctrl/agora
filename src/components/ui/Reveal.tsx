@@ -4,25 +4,25 @@ import type { ReactNode } from "react";
 interface RevealProps {
   children: ReactNode;
   className?: string;
-  /** Délai en secondes */
+  /** Delay in seconds, used sparingly for related items. */
   delay?: number;
-  /** Décalage vertical initial en pixels */
+  /** Initial vertical offset in pixels. */
   y?: number;
 }
 
-/**
- * Enveloppe d'apparition au défilement (fondu + montée).
- * Désactivée si l'utilisateur préfère réduire les animations.
- */
-export function Reveal({ children, className, delay = 0, y = 28 }: RevealProps) {
+/** A small scroll reveal that becomes static when reduced motion is requested. */
+export function Reveal({ children, className, delay = 0, y = 20 }: RevealProps) {
   const reduce = useReducedMotion();
+
+  if (reduce) return <div className={className}>{children}</div>;
+
   return (
     <motion.div
       className={className}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y }}
+      initial={{ opacity: 0, y }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "-70px" }}
-      transition={{ duration: 0.7, delay, ease: [0.22, 1, 0.36, 1] }}
+      viewport={{ once: true, margin: "-56px" }}
+      transition={{ duration: 0.58, delay, ease: [0.22, 1, 0.36, 1] }}
     >
       {children}
     </motion.div>
